@@ -305,6 +305,7 @@ export const ListStudentsResponse = zod.object({
  * @summary Create student profile
  */
 export const CreateStudentBody = zod.object({
+  "userId": zod.string(),
   "firstName": zod.string(),
   "lastName": zod.string(),
   "phone": zod.string().optional(),
@@ -432,6 +433,7 @@ export const ListTeachersResponse = zod.array(ListTeachersResponseItem)
  * @summary Create teacher profile
  */
 export const CreateTeacherBody = zod.object({
+  "userId": zod.string(),
   "firstName": zod.string(),
   "lastName": zod.string(),
   "specialty": zod.string().optional(),
@@ -1651,7 +1653,7 @@ export const CreateEvaluationParams = zod.object({
 
 export const CreateEvaluationBody = zod.object({
   "title": zod.string(),
-  "type": zod.enum(['QCM', 'TRUE_FALSE', 'SHORT_ANSWER', 'ESSAY', 'MIXED']),
+  "type": zod.enum(['QUIZ', 'ASSIGNMENT', 'EXAM']),
   "duration": zod.number(),
   "passMark": zod.number().optional()
 })

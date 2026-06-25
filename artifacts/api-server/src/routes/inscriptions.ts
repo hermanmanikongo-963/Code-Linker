@@ -10,7 +10,7 @@ import {
 } from "@workspace/api-zod";
 import { nanoid } from "nanoid";
 import { requireAuth, requireAcademic, getCallerDbUser } from "../middlewares/auth";
-import { sendEmail, buildInscriptionStatusEmail } from "../lib/emailService";
+import { sendEmail, buildInscriptionStatusEmail, buildInscriptionSubmittedEmail } from "../lib/emailService";
 import { logger } from "../lib/logger";
 
 const router: IRouter = Router();
@@ -145,6 +145,28 @@ router.post("/inscriptions", requireAuth, async (req, res): Promise<void> => {
     .insert(inscriptionsTable)
     .values({ id: nanoid(), ...rest, studentId: resolvedStudentId, documents: serializedDocs })
     .returning();
+
+  // Email de confirmation de soumission du dossier
+  void (async () => {
+    try {
+      const [student] = await db.select().from(studentsTable).where(eq(studentsTable.id, resolvedStudentId));
+      if (!student) return;
+      const [user] = await db.select().from(usersTable).where(eq(usersTable.id, student.userId));
+      const email = user?.email;
+      if (!email) return;
+      const studentName = `${student.firstName} ${student.lastName}`.trim();
+      let filiereName: string | null = null;
+      if (student.filiereId) {
+        const [filiere] = await db.select().from(filieresTable).where(eq(filieresTable.id, student.filiereId));
+        filiereName = filiere?.name ?? null;
+      }
+      const { subject, html } = buildInscriptionSubmittedEmail({ studentName, filiereName });
+      await sendEmail({ to: email, subject, html });
+    } catch (err) {
+      logger.error({ err, inscriptionId: ins.id }, "📧 [EMAIL] Failed to send inscription submitted email");
+    }
+  })();
+
   res.status(201).json(await enrichInscription(ins));
 });
 

@@ -252,6 +252,36 @@ export function buildPaymentConfirmedEmail(params: {
   return { subject, html: htmlWrapper(bodyContent) };
 }
 
+export function buildInscriptionSubmittedEmail(params: {
+  studentName: string;
+  filiereName?: string | null;
+}): { subject: string; html: string } {
+  const { studentName, filiereName } = params;
+  const subject = `[ISC Mbujimayi] 📋 Votre dossier d'inscription a bien été soumis`;
+
+  const rows: [string, string][] = [
+    ["Statut:", "📋 Soumis — en attente de traitement"],
+    ...(filiereName ? [["Filière:", filiereName] as [string, string]] : []),
+  ];
+
+  const bodyContent = `
+    ${greeting(studentName)}
+    <p style="margin:0 0 20px;color:#374151;font-size:14px;line-height:1.6;">
+      Nous avons bien reçu votre dossier de candidature à l'<strong>${ISC_NAME}</strong>.
+      Notre équipe va examiner votre demande et vous informera de la suite donnée.
+    </p>
+    ${alertBox("Votre dossier est en cours d'examen par le service académique. Vous serez notifié(e) par email dès qu'une décision sera prise.", "info")}
+    ${infoTable(rows)}
+    ${actionButton("Suivre ma candidature", "https://www.isc-mbujimayi.ac.cd/inscriptions")}
+    <p style="margin:24px 0 0;color:#64748b;font-size:12px;line-height:1.6;">
+      Pour toute question, contactez le service académique à <a href="mailto:academique@isc-mbujimayi.ac.cd" style="color:${PRIMARY_COLOR};">academique@isc-mbujimayi.ac.cd</a>.<br/>
+      Cordialement,<br/><strong>Service des Inscriptions — ISC Mbujimayi</strong>
+    </p>
+  `;
+
+  return { subject, html: htmlWrapper(bodyContent) };
+}
+
 export function buildInscriptionReceivedEmail(params: {
   studentName: string;
   filiereName?: string | null;

@@ -127,6 +127,7 @@ export interface StudentListResponse {
 }
 
 export interface CreateStudentBody {
+  userId: string;
   firstName: string;
   lastName: string;
   phone?: string;
@@ -193,6 +194,7 @@ export type TeacherWithCourses = Teacher & {
 };
 
 export interface CreateTeacherBody {
+  userId: string;
   firstName: string;
   lastName: string;
   specialty?: string;
@@ -587,11 +589,9 @@ export type CreateEvaluationBodyType = typeof CreateEvaluationBodyType[keyof typ
 
 
 export const CreateEvaluationBodyType = {
-  QCM: 'QCM',
-  TRUE_FALSE: 'TRUE_FALSE',
-  SHORT_ANSWER: 'SHORT_ANSWER',
-  ESSAY: 'ESSAY',
-  MIXED: 'MIXED',
+  QUIZ: 'QUIZ',
+  ASSIGNMENT: 'ASSIGNMENT',
+  EXAM: 'EXAM',
 } as const;
 
 export interface CreateEvaluationBody {
