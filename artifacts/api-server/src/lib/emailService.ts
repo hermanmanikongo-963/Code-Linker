@@ -114,10 +114,21 @@ export async function sendEmail(options: SendEmailOptions): Promise<void> {
     return;
   }
 
+  // In dev/test mode, Resend only allows sending to the account owner's email.
+  // Set RESEND_TEST_TO to your Resend account email to receive all test emails.
+  const testOverride = process.env.RESEND_TEST_TO;
+  const effectiveTo = testOverride ?? options.to;
+  if (testOverride) {
+    logger.info(
+      { originalTo: options.to, overrideTo: testOverride },
+      "📧 [EMAIL] Dev mode — redirecting email to RESEND_TEST_TO",
+    );
+  }
+
   try {
     const payload: Parameters<typeof client.emails.send>[0] = {
       from: ISC_FROM,
-      to: options.to,
+      to: effectiveTo,
       subject: options.subject,
       html: options.html,
     };
