@@ -23,3 +23,4 @@ timeoutMs = 20000
 
 [userenv.shared]
 VITE_CLERK_PUBLISHABLE_KEY = "pk_test_b3JpZW50ZWQtbGlvbi03Ny5jbGVyay5hY2NvdW50cy5kZXYk"
+RESEND_TEST_TO = "re_CoTkxf58_Kn7dAR7QSMbbdUAdDUcL8gPZ"
