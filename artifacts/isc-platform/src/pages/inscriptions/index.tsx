@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 import { AppLayout } from "@/components/layout/AppLayout";
 import {
   useListInscriptions,
@@ -17,7 +18,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { FileText, Plus, Check, ChevronRight, Upload, Loader2, CheckCircle2, XCircle, Smartphone } from "lucide-react";
+import { FileText, Plus, Check, ChevronRight, Upload, Loader2, CheckCircle2, XCircle, Smartphone, GraduationCap, CreditCard } from "lucide-react";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import { useToast } from "@/hooks/use-toast";
@@ -70,6 +71,8 @@ export default function InscriptionsPage() {
 
   const [isOpen, setIsOpen] = useState(false);
   const [currentStep, setCurrentStep] = useState<number>(0);
+  const [submittedRef, setSubmittedRef] = useState<string | null>(null);
+  const [showConfirmation, setShowConfirmation] = useState(false);
 
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -119,6 +122,8 @@ export default function InscriptionsPage() {
     setPaymentPhone("");
     setPaymentStatus("idle");
     setOperatorRef(null);
+    setSubmittedRef(null);
+    setShowConfirmation(false);
   };
 
   const handleFileChange = (index: number, file: File | null) => {
@@ -157,7 +162,7 @@ export default function InscriptionsPage() {
 
   const handleSubmitInscription = async (ref: string) => {
     try {
-      await createInscription.mutateAsync({
+      const result = await createInscription.mutateAsync({
         data: {
           filiereId,
           studentId: "auto",
@@ -167,14 +172,17 @@ export default function InscriptionsPage() {
             name: d.file?.name ?? d.label,
             uploadedAt: new Date().toISOString(),
           })),
+          // @ts-expect-error — extra fields forwarded to backend for payment creation
+          paymentOperator: operator,
+          paymentPhone: paymentPhone,
+          paymentOperatorRef: ref,
+          paymentAmount: INSCRIPTION_FEE_CDF,
         },
       });
-      toast({
-        title: "Inscription soumise avec succès",
-        description: `Paiement confirmé (réf: ${ref}). Votre dossier est en cours d'examen.`,
-      });
+      const paymentRef = (result as { paymentReference?: string }).paymentReference ?? null;
+      setSubmittedRef(paymentRef);
       setIsOpen(false);
-      resetForm();
+      setShowConfirmation(true);
       queryClient.invalidateQueries({ queryKey: getListInscriptionsQueryKey() });
     } catch {
       toast({
@@ -196,6 +204,44 @@ export default function InscriptionsPage() {
   return (
     <AppLayout>
       <div className="p-8 max-w-5xl mx-auto space-y-8">
+
+        {/* Écran de confirmation après soumission réussie */}
+        {showConfirmation && (
+          <div className="border rounded-xl bg-green-50 border-green-200 p-8 flex flex-col items-center text-center space-y-5">
+            <CheckCircle2 className="h-16 w-16 text-green-500" />
+            <div className="space-y-1">
+              <h2 className="text-2xl font-bold text-green-800">Dossier soumis avec succès !</h2>
+              <p className="text-green-700 text-sm max-w-lg">
+                Votre dossier d'inscription et votre paiement des frais d'inscription ont été enregistrés.
+                Le service académique va examiner votre candidature et vous contacterez par email.
+              </p>
+            </div>
+            {submittedRef && (
+              <div className="bg-white border border-green-200 rounded-lg px-4 py-2 text-sm">
+                <span className="text-muted-foreground">Référence paiement : </span>
+                <span className="font-mono font-semibold text-green-700">{submittedRef}</span>
+              </div>
+            )}
+            <div className="flex flex-col sm:flex-row gap-3 pt-2">
+              <Link to="/dashboard/academic">
+                <Button variant="outline" className="gap-2">
+                  <GraduationCap className="h-4 w-4" />
+                  Voir le tableau de bord académique
+                </Button>
+              </Link>
+              <Link to="/dashboard/financial">
+                <Button variant="outline" className="gap-2">
+                  <CreditCard className="h-4 w-4" />
+                  Voir le tableau de bord financier
+                </Button>
+              </Link>
+              <Button variant="ghost" size="sm" onClick={() => setShowConfirmation(false)}>
+                Fermer
+              </Button>
+            </div>
+          </div>
+        )}
+
         <div className="flex justify-between items-center">
           <div>
             <h1 className="text-3xl font-bold tracking-tight">{t("inscriptions.title")}</h1>
