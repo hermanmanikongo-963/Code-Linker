@@ -99,8 +99,8 @@ export default function AboutPage() {
   ];
 
   const stats = [
-    { label: t("about.stat_years"), value: "30+" },
-    { label: t("about.stat_graduates"), value: "5 000+" },
+    { label: t("about.stat_years"), value: "9+" },
+    { label: t("about.stat_graduates"), value: "1 500+" },
     { label: t("about.stat_programs"), value: "5" },
     { label: t("about.stat_teachers"), value: "50+" },
   ];
@@ -189,7 +189,7 @@ export default function AboutPage() {
                 <Phone className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
                 <div>
                   <p className="font-medium">{t("about.phone_label")}</p>
-                  <p className="text-sm text-muted-foreground">+243 99 000 0000</p>
+                  <p className="text-sm text-muted-foreground">+243 99 4676705</p>
                 </div>
               </CardContent>
             </Card>

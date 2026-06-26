@@ -92,7 +92,7 @@ export function Footer() {
             <ul className="space-y-3 text-sm">
               <li className="flex items-start gap-2 text-muted-foreground">
                 <MapPin className="h-4 w-4 mt-0.5 flex-shrink-0 text-primary" />
-                <span>54 Avenue INGA Quarier Bonzola 1, Commune DIBINDI, Mbujimayi, Kasaï-Oriental, RDC</span>
+                <span>54 Avenue INGA, Quartier Bonzola 1, Commune DIBINDI, Mbujimayi, Kasaï-Oriental, RDC</span>
               </li>
               <li className="flex items-center gap-2 text-muted-foreground">
                 <Phone className="h-4 w-4 flex-shrink-0 text-primary" />

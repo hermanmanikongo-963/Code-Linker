@@ -112,8 +112,8 @@ export default function Home() {
 
       <div className="py-12 border-b bg-card">
         <div className="max-w-4xl mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-8">
-          <AnimatedStat value={30} suffix="+" label={t("about.stat_years")} />
-          <AnimatedStat value={5000} suffix="+" label={t("about.stat_graduates")} />
+          <AnimatedStat value={9} suffix="+" label={t("about.stat_years")} />
+          <AnimatedStat value={1500} suffix="+" label={t("about.stat_graduates")} />
           <AnimatedStat value={5} suffix="" label={t("about.stat_programs")} />
           <AnimatedStat value={50} suffix="+" label={t("about.stat_teachers")} />
         </div>
